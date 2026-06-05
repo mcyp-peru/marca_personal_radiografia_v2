@@ -1,0 +1,658 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{padding:2rem 0;font-family:var(--font-sans)}
+
+.step-header{margin-bottom:2rem}
+.step-chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#534AB7;background:#EEEDFE;border-radius:20px;padding:4px 12px;margin-bottom:.75rem}
+.step-chip i{font-size:13px}
+.step-title{font-size:22px;font-weight:500;color:var(--color-text-primary);line-height:1.3;margin-bottom:.4rem}
+.step-desc{font-size:14px;color:var(--color-text-secondary);line-height:1.65;max-width:560px}
+
+.progress{display:flex;gap:0;margin-bottom:2rem;border-radius:20px;overflow:hidden;background:var(--color-background-secondary);height:6px}
+.prog-seg{flex:1;height:6px;background:transparent;transition:background .4s}
+.prog-seg.done{background:#1D9E75}
+.prog-seg.active{background:#7F77DD}
+
+.q-group{margin-bottom:1.75rem}
+.q-label{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:.1rem;display:flex;align-items:center;gap:6px}
+.q-num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#EEEDFE;color:#534AB7;font-size:11px;font-weight:500;flex-shrink:0}
+.q-text{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:.85rem;line-height:1.5}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.cols1{grid-template-columns:1fr}
+
+.opt{
+  background:var(--color-background-primary);
+  border:1px solid var(--color-border-tertiary);
+  border-radius:10px;
+  padding:12px 14px;
+  font-size:13px;
+  color:var(--color-text-primary);
+  cursor:pointer;
+  text-align:left;
+  line-height:1.45;
+  transition:border-color .15s,background .15s,color .15s;
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+}
+.opt-icon-wrap{width:32px;height:32px;border-radius:8px;background:#EEEDFE;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#534AB7;font-size:16px;transition:background .15s}
+.opt-body{flex:1}
+.opt-title{font-size:13px;font-weight:500;display:block;margin-bottom:2px}
+.opt-sub{font-size:11px;color:var(--color-text-secondary);display:block;line-height:1.4}
+
+.opt:hover{border-color:#AFA9EC;background:#FAFAFF}
+.opt.sel{border-color:#7F77DD;background:#EEEDFE}
+.opt.sel .opt-icon-wrap{background:#AFA9EC;color:#26215C}
+.opt.sel .opt-title{color:#3C3489}
+.opt.sel .opt-sub{color:#534AB7}
+
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;padding-top:1.5rem;border-top:0.5px solid var(--color-border-tertiary)}
+.btn-primary{background:#7F77DD;color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
+.btn-primary:hover{background:#534AB7}
+.btn-primary:disabled{background:var(--color-border-tertiary);color:var(--color-text-tertiary);cursor:not-allowed}
+.btn-ghost{background:transparent;border:1px solid var(--color-border-secondary);border-radius:8px;padding:10px 18px;font-size:14px;color:var(--color-text-secondary);cursor:pointer;transition:background .15s}
+.btn-ghost:hover{background:var(--color-background-secondary)}
+
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:1.75rem 0}
+
+.res-hero{background:#EEEDFE;border-radius:14px;padding:1.5rem;margin-bottom:1.25rem;display:flex;gap:16px;align-items:flex-start}
+.res-hero-icon{width:52px;height:52px;border-radius:12px;background:#AFA9EC;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:24px;color:#26215C}
+.res-hero-body{}
+.res-hero-label{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#534AB7;margin-bottom:4px}
+.res-hero-name{font-size:20px;font-weight:500;color:#26215C;margin-bottom:4px}
+.res-hero-sub{font-size:13px;color:#534AB7;line-height:1.5}
+
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem}
+.res-card{background:var(--color-background-primary);border:1px solid var(--color-border-tertiary);border-radius:12px;padding:1rem 1.1rem}
+.res-card-label{font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--color-text-tertiary);margin-bottom:.5rem;display:flex;align-items:center;gap:5px}
+.res-card-label i{font-size:14px}
+.res-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.res-row:last-child{border-bottom:none}
+.res-key{font-size:12px;color:var(--color-text-secondary);flex-shrink:0;padding-top:1px}
+.res-val{font-size:12px;color:var(--color-text-primary);font-weight:500;text-align:right;line-height:1.4}
+.res-val.warn{color:#993C1D}
+.res-val.good{color:#0F6E56}
+
+.mbti-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:.5rem}
+.mbti-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:4px 10px;border-radius:20px;background:#EEEDFE;color:#534AB7}
+
+.copy-area{background:var(--color-background-secondary);border-radius:10px;padding:1.1rem;font-size:12px;font-family:var(--font-mono);color:var(--color-text-secondary);white-space:pre-wrap;line-height:1.7;margin-top:1rem}
+.copy-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--color-text-secondary);background:transparent;border:1px solid var(--color-border-secondary);border-radius:8px;padding:7px 14px;cursor:pointer;margin-top:.75rem;transition:background .15s}
+.copy-btn:hover{background:var(--color-background-secondary)}
+
+.send-btn{width:100%;padding:13px;font-size:14px;font-weight:500;text-align:center;background:#7F77DD;color:#fff;border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s;margin-top:1rem}
+.send-btn:hover{background:#534AB7}
+
+.section-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:.6rem}
+.tag-purple{background:#EEEDFE;color:#534AB7}
+.tag-teal{background:#E1F5EE;color:#0F6E56}
+.tag-coral{background:#FAECE7;color:#993C1D}
+</style>
+
+<div class="wrap">
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Test de marca personal estratégica — 3 pasos para construir tu radiografía de comunicador</h2>
+
+<div class="progress" id="progress">
+  <div class="prog-seg active" id="ps0"></div>
+  <div class="prog-seg" id="ps1"></div>
+  <div class="prog-seg" id="ps2"></div>
+  <div class="prog-seg" style="background:transparent" id="ps3"></div>
+</div>
+
+<div id="s0">
+  <div class="step-header">
+    <div class="step-chip"><i class="ti ti-circles" aria-hidden="true"></i>Paso 1 de 3 · Arquetipos de marca</div>
+    <div class="step-title">¿Cuál es tu personaje público?</div>
+    <div class="step-desc">Responde desde quién eres hoy, no desde quién quieres ser. Cada elección revela tu arquetipo jungiano natural.</div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">1</span></div>
+    <div class="q-text">¿Qué le ofreces principalmente a tu audiencia?</div>
+    <div class="opts">
+      <button class="opt" data-q="0" data-a="0" data-arch="heroe,explorador">
+        <div class="opt-icon-wrap"><i class="ti ti-bolt" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Herramientas y métodos</span><span class="opt-sub">Para lograr resultados concretos</span></div>
+      </button>
+      <button class="opt" data-q="0" data-a="1" data-arch="creador,mago">
+        <div class="opt-icon-wrap"><i class="ti ti-sparkles" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Inspiración y visión</span><span class="opt-sub">Una nueva forma de ver el mundo</span></div>
+      </button>
+      <button class="opt" data-q="0" data-a="2" data-arch="sabio,gobernante">
+        <div class="opt-icon-wrap"><i class="ti ti-brain" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Conocimiento y claridad</span><span class="opt-sub">En temas complejos de tu industria</span></div>
+      </button>
+      <button class="opt" data-q="0" data-a="3" data-arch="bufon,amigo">
+        <div class="opt-icon-wrap"><i class="ti ti-heart" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Entretenimiento y conexión</span><span class="opt-sub">Humana, real y sin filtros</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">2</span></div>
+    <div class="q-text">¿Cómo describirías tu energía al crear contenido?</div>
+    <div class="opts">
+      <button class="opt" data-q="1" data-a="0" data-arch="heroe,guerrero">
+        <div class="opt-icon-wrap"><i class="ti ti-target" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Intensa y enfocada</span><span class="opt-sub">Voy al punto, sin rodeos</span></div>
+      </button>
+      <button class="opt" data-q="1" data-a="1" data-arch="mago,rebelde">
+        <div class="opt-icon-wrap"><i class="ti ti-flame" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Magnética y disruptiva</span><span class="opt-sub">Digo lo que nadie se atreve</span></div>
+      </button>
+      <button class="opt" data-q="1" data-a="2" data-arch="amante,cuidador">
+        <div class="opt-icon-wrap"><i class="ti ti-users" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Cálida y cercana</span><span class="opt-sub">Como un amigo de confianza</span></div>
+      </button>
+      <button class="opt" data-q="1" data-a="3" data-arch="explorador,bufon">
+        <div class="opt-icon-wrap"><i class="ti ti-compass" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Curiosa y juguetona</span><span class="opt-sub">Experimento y me divierto</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">3</span></div>
+    <div class="q-text">¿Qué frase define mejor tu propósito en redes?</div>
+    <div class="opts cols1">
+      <button class="opt" data-q="2" data-a="0" data-arch="heroe,gobernante">
+        <div class="opt-icon-wrap"><i class="ti ti-trending-up" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">"Te ayudo a lograr resultados concretos y rápidos"</span></div>
+      </button>
+      <button class="opt" data-q="2" data-a="1" data-arch="creador,mago">
+        <div class="opt-icon-wrap"><i class="ti ti-wand" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">"Te inspiro a transformar tu vida o negocio"</span></div>
+      </button>
+      <button class="opt" data-q="2" data-a="2" data-arch="sabio,inocente">
+        <div class="opt-icon-wrap"><i class="ti ti-eye" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">"Te doy claridad y perspectiva para mejores decisiones"</span></div>
+      </button>
+      <button class="opt" data-q="2" data-a="3" data-arch="amigo,amante">
+        <div class="opt-icon-wrap"><i class="ti ti-hand-heart" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">"Te acompaño y te hago sentir que no estás solo/a"</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">4</span></div>
+    <div class="q-text">Cuando muestras tu día a día, ¿qué predomina?</div>
+    <div class="opts">
+      <button class="opt" data-q="3" data-a="0" data-arch="heroe,gobernante">
+        <div class="opt-icon-wrap"><i class="ti ti-chart-bar" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Logros y procesos</span><span class="opt-sub">Mi sistema de trabajo</span></div>
+      </button>
+      <button class="opt" data-q="3" data-a="1" data-arch="explorador,bufon">
+        <div class="opt-icon-wrap"><i class="ti ti-route" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Aventuras y errores</span><span class="opt-sub">Aprendizajes inesperados</span></div>
+      </button>
+      <button class="opt" data-q="3" data-a="2" data-arch="cuidador,amigo">
+        <div class="opt-icon-wrap"><i class="ti ti-star" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Valores personales</span><span class="opt-sub">Lo que me mueve por dentro</span></div>
+      </button>
+      <button class="opt" data-q="3" data-a="3" data-arch="mago,creador">
+        <div class="opt-icon-wrap"><i class="ti ti-telescope" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Visión de futuro</span><span class="opt-sub">Los cambios que quiero ver</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">5</span></div>
+    <div class="q-text">¿Cuál es tu mayor miedo al crear contenido?</div>
+    <div class="opts">
+      <button class="opt" data-q="4" data-a="0" data-arch="rebelde,explorador">
+        <div class="opt-icon-wrap"><i class="ti ti-copy" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Ser igual que todos</span><span class="opt-sub">Perder mi diferencial</span></div>
+      </button>
+      <button class="opt" data-q="4" data-a="1" data-arch="inocente,cuidador">
+        <div class="opt-icon-wrap"><i class="ti ti-mood-sad" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Decepcionar</span><span class="opt-sub">Herir a mi audiencia</span></div>
+      </button>
+      <button class="opt" data-q="4" data-a="2" data-arch="gobernante,sabio">
+        <div class="opt-icon-wrap"><i class="ti ti-shield" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Perder credibilidad</span><span class="opt-sub">No ser tomado en serio</span></div>
+      </button>
+      <button class="opt" data-q="4" data-a="3" data-arch="amante,bufon">
+        <div class="opt-icon-wrap"><i class="ti ti-zzz" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Ser aburrido</span><span class="opt-sub">No conectar emocionalmente</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="nav">
+    <span style="font-size:13px;color:var(--color-text-tertiary)">5 preguntas · Paso 1 de 3</span>
+    <button class="btn-primary" id="n0" disabled>Continuar <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+  </div>
+</div>
+
+<div id="s1" style="display:none">
+  <div class="step-header">
+    <div class="step-chip"><i class="ti ti-user-circle" aria-hidden="true"></i>Paso 2 de 3 · Personalidad como creador</div>
+    <div class="step-title">Tu estilo de comunicación natural</div>
+    <div class="step-desc">Mapea los ejes del test MBTI adaptados a la creación de contenido. Sin juicios, todo es válido.</div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">6</span></div>
+    <div class="q-text">Al crear, ¿de dónde sacas tu energía?</div>
+    <div class="opts">
+      <button class="opt" data-q="5" data-a="0" data-dim="E">
+        <div class="opt-icon-wrap"><i class="ti ti-antenna" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Del público y la interacción</span><span class="opt-sub">Publicar y recibir respuesta me carga</span></div>
+      </button>
+      <button class="opt" data-q="5" data-a="1" data-dim="I">
+        <div class="opt-icon-wrap"><i class="ti ti-leaf" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Del proceso íntimo</span><span class="opt-sub">Crear en soledad me recarga</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">7</span></div>
+    <div class="q-text">¿Cómo procesas tus ideas antes de publicar?</div>
+    <div class="opts">
+      <button class="opt" data-q="6" data-a="0" data-dim="N">
+        <div class="opt-icon-wrap"><i class="ti ti-topology-star" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Conceptos abstractos</span><span class="opt-sub">Patrones, posibilidades y conexiones entre ideas</span></div>
+      </button>
+      <button class="opt" data-q="6" data-a="1" data-dim="S">
+        <div class="opt-icon-wrap"><i class="ti ti-database" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Hechos concretos</span><span class="opt-sub">Datos, ejemplos y experiencias reales</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">8</span></div>
+    <div class="q-text">Tu contenido está más orientado a...</div>
+    <div class="opts">
+      <button class="opt" data-q="7" data-a="0" data-dim="F">
+        <div class="opt-icon-wrap"><i class="ti ti-hearts" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Generar emoción</span><span class="opt-sub">Conexión humana y empatía</span></div>
+      </button>
+      <button class="opt" data-q="7" data-a="1" data-dim="T">
+        <div class="opt-icon-wrap"><i class="ti ti-code" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Entregar información útil</span><span class="opt-sub">Lógica bien estructurada</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">9</span></div>
+    <div class="q-text">¿Cómo manejas tu calendario de contenido?</div>
+    <div class="opts">
+      <button class="opt" data-q="8" data-a="0" data-dim="J">
+        <div class="opt-icon-wrap"><i class="ti ti-calendar-check" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Todo planificado</span><span class="opt-sub">Calendario, guiones y fechas claras</span></div>
+      </button>
+      <button class="opt" data-q="8" data-a="1" data-dim="P">
+        <div class="opt-icon-wrap"><i class="ti ti-wind" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Fluyo con el momento</span><span class="opt-sub">Publico cuando llega la inspiración</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">10</span></div>
+    <div class="q-text">¿Cuál es tu zona de confort creativa?</div>
+    <div class="opts cols3">
+      <button class="opt" data-q="9" data-a="0" data-zone="visual" style="flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 10px">
+        <div class="opt-icon-wrap"><i class="ti ti-palette" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Visual</span><span class="opt-sub">Estética y diseño curado</span></div>
+      </button>
+      <button class="opt" data-q="9" data-a="1" data-zone="narrativo" style="flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 10px">
+        <div class="opt-icon-wrap"><i class="ti ti-writing" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Narrativo</span><span class="opt-sub">Historias y storytelling</span></div>
+      </button>
+      <button class="opt" data-q="9" data-a="2" data-zone="conceptual" style="flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 10px">
+        <div class="opt-icon-wrap"><i class="ti ti-bulb" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Conceptual</span><span class="opt-sub">Frameworks y educación</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="btn-ghost" id="b1"><i class="ti ti-arrow-left" aria-hidden="true"></i> Atrás</button>
+    <button class="btn-primary" id="n1" disabled>Continuar <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+  </div>
+</div>
+
+<div id="s2" style="display:none">
+  <div class="step-header">
+    <div class="step-chip"><i class="ti ti-microscope" aria-hidden="true"></i>Paso 3 de 3 · Autoconocimiento estratégico</div>
+    <div class="step-title">Tu diferencial y tu audiencia ideal</div>
+    <div class="step-desc">Última ronda. Estas respuestas definen tu posicionamiento real en el mercado, más allá de los arquetipos.</div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">11</span></div>
+    <div class="q-text">¿Qué tema dominas tan bien que podrías explicarlo sin preparación?</div>
+    <div class="opts">
+      <button class="opt" data-q="10" data-a="0" data-topic="negocios">
+        <div class="opt-icon-wrap"><i class="ti ti-briefcase" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Negocios, ventas o marketing</span></div>
+      </button>
+      <button class="opt" data-q="10" data-a="1" data-topic="desarrollo">
+        <div class="opt-icon-wrap"><i class="ti ti-mountain" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Desarrollo personal o mindset</span></div>
+      </button>
+      <button class="opt" data-q="10" data-a="2" data-topic="lifestyle">
+        <div class="opt-icon-wrap"><i class="ti ti-sun" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Estilo de vida, salud o relaciones</span></div>
+      </button>
+      <button class="opt" data-q="10" data-a="3" data-topic="creative">
+        <div class="opt-icon-wrap"><i class="ti ti-device-desktop" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Arte, diseño, tecnología o creatividad</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">12</span></div>
+    <div class="q-text">Tu audiencia te sigue porque...</div>
+    <div class="opts">
+      <button class="opt" data-q="11" data-a="0" data-aud="aspiracional">
+        <div class="opt-icon-wrap"><i class="ti ti-rocket" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Quiere llegar a donde tú ya estás</span><span class="opt-sub">Te siguen por aspiración</span></div>
+      </button>
+      <button class="opt" data-q="11" data-a="1" data-aud="transformacion">
+        <div class="opt-icon-wrap"><i class="ti ti-refresh" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Busca cambiar algo específico</span><span class="opt-sub">Te siguen por transformación</span></div>
+      </button>
+      <button class="opt" data-q="11" data-a="2" data-aud="comunidad">
+        <div class="opt-icon-wrap"><i class="ti ti-users-group" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Se identifica con tus valores</span><span class="opt-sub">Te siguen por pertenencia</span></div>
+      </button>
+      <button class="opt" data-q="11" data-a="3" data-aud="informacion">
+        <div class="opt-icon-wrap"><i class="ti ti-books" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Necesita info confiable</span><span class="opt-sub">Te siguen por expertise</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">13</span></div>
+    <div class="q-text">¿Qué formato te genera más ansiedad? (el peor)</div>
+    <div class="opts">
+      <button class="opt" data-q="12" data-a="0" data-avoid="camara">
+        <div class="opt-icon-wrap"><i class="ti ti-video" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Hablar directo a cámara</span><span class="opt-sub">Talking head sin guion</span></div>
+      </button>
+      <button class="opt" data-q="12" data-a="1" data-avoid="edicion">
+        <div class="opt-icon-wrap"><i class="ti ti-cut" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Edición compleja</span><span class="opt-sub">Videos con alta producción visual</span></div>
+      </button>
+      <button class="opt" data-q="12" data-a="2" data-avoid="escritura">
+        <div class="opt-icon-wrap"><i class="ti ti-pencil" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Escribir captions largos</span><span class="opt-sub">Guiones o textos extensos</span></div>
+      </button>
+      <button class="opt" data-q="12" data-a="3" data-avoid="improv">
+        <div class="opt-icon-wrap"><i class="ti ti-microphone" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Improv sin guion</span><span class="opt-sub">Contenido espontáneo en vivo</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">14</span></div>
+    <div class="q-text">¿Cuál es tu diferencial más honesto?</div>
+    <div class="opts">
+      <button class="opt" data-q="13" data-a="0" data-diff="metodologia">
+        <div class="opt-icon-wrap"><i class="ti ti-settings" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Un método o sistema propio</span><span class="opt-sub">Que realmente funciona y está probado</span></div>
+      </button>
+      <button class="opt" data-q="13" data-a="1" data-diff="historia">
+        <div class="opt-icon-wrap"><i class="ti ti-map-pin" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Mi historia de transformación</span><span class="opt-sub">Personal, real y difícil de ignorar</span></div>
+      </button>
+      <button class="opt" data-q="13" data-a="2" data-diff="perspectiva">
+        <div class="opt-icon-wrap"><i class="ti ti-arrows-diagonal" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Perspectiva disruptiva</span><span class="opt-sub">Una visión única de mi industria</span></div>
+      </button>
+      <button class="opt" data-q="13" data-a="3" data-diff="personalidad">
+        <div class="opt-icon-wrap"><i class="ti ti-fingerprint" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Mi personalidad inimitable</span><span class="opt-sub">Forma de comunicar imposible de copiar</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="q-group">
+    <div class="q-label"><span class="q-num">15</span></div>
+    <div class="q-text">Si eligieras una plataforma para siempre, ¿cuál elegiría tu corazón?</div>
+    <div class="opts">
+      <button class="opt" data-q="14" data-a="0" data-plat="instagram">
+        <div class="opt-icon-wrap"><i class="ti ti-camera" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Instagram</span><span class="opt-sub">Curaduría, comunidad y marca visual</span></div>
+      </button>
+      <button class="opt" data-q="14" data-a="1" data-plat="tiktok">
+        <div class="opt-icon-wrap"><i class="ti ti-music" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">TikTok</span><span class="opt-sub">Alcance, autenticidad y viralidad</span></div>
+      </button>
+      <button class="opt" data-q="14" data-a="2" data-plat="ambas">
+        <div class="opt-icon-wrap"><i class="ti ti-layout-grid" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Las dos me emocionan</span><span class="opt-sub">Por razones distintas</span></div>
+      </button>
+      <button class="opt" data-q="14" data-a="3" data-plat="ninguna">
+        <div class="opt-icon-wrap"><i class="ti ti-question-mark" aria-hidden="true"></i></div>
+        <div class="opt-body"><span class="opt-title">Aún explorando</span><span class="opt-sub">No encuentro mi lugar del todo</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="btn-ghost" id="b2"><i class="ti ti-arrow-left" aria-hidden="true"></i> Atrás</button>
+    <button class="btn-primary" id="n2" disabled>Ver mi radiografía <i class="ti ti-sparkles" aria-hidden="true"></i></button>
+  </div>
+</div>
+
+<div id="s3" style="display:none">
+  <div class="step-header">
+    <div class="step-chip"><i class="ti ti-id-badge" aria-hidden="true"></i>Tu espejo estratégico</div>
+    <div class="step-title">Radiografía de marca personal</div>
+    <div class="step-desc">Basado en tus 15 respuestas — tu perfil completo como creador y comunicador.</div>
+  </div>
+  <div id="res"></div>
+</div>
+</div>
+
+<script>
+const archData={
+  heroe:{name:"El Héroe",icon:"ti-bolt",tone:"Directo, motivacional, orientado a resultados",mission:"Empoderar a otros para superar obstáculos",content:"Casos de éxito, retos, transformaciones medibles",blind:"Parecer prepotente o distante"},
+  creador:{name:"El Creador",icon:"ti-sparkles",tone:"Visionario, estético y profundamente original",mission:"Inspirar a otros a crear y expresarse",content:"Proceso creativo, behind-the-scenes, visión de mundo",blind:"Contenido genérico o copiar tendencias sin filtro"},
+  sabio:{name:"El Sabio",icon:"ti-brain",tone:"Analítico, profundo y confiable",mission:"Compartir conocimiento que transforma decisiones",content:"Educación, frameworks, análisis de industria",blind:"Parecer frío o demasiado académico"},
+  mago:{name:"El Mago",icon:"ti-wand",tone:"Transformador, intuitivo y carismático",mission:"Facilitar cambios profundos e inesperados",content:"Revelaciones, cambios de perspectiva, visión disruptiva",blind:"Prometer sin mostrar resultados reales"},
+  gobernante:{name:"El Gobernante",icon:"ti-crown",tone:"Autoritativo, estratégico y premium",mission:"Liderar con visión de largo plazo",content:"Opinión de experto, decisiones, liderazgo",blind:"Ser percibido como elitista o inflexible"},
+  explorador:{name:"El Explorador",icon:"ti-compass",tone:"Curioso, aventurero y auténtico",mission:"Mostrar nuevos caminos y posibilidades",content:"Experimentos, aprendizajes, cambios de ruta",blind:"Inconsistencia que confunde a la audiencia"},
+  rebelde:{name:"El Rebelde",icon:"ti-flame",tone:"Provocador, honesto y anti-convencional",mission:"Romper esquemas y desafiar el status quo",content:"Opiniones polémicas, críticas del sistema, verdades incómodas",blind:"Ser provocador sin sustancia real"},
+  amante:{name:"El Amante",icon:"ti-heart",tone:"Apasionado, sensorial y emocional",mission:"Crear experiencias y conexiones profundas",content:"Estilo de vida, belleza, relaciones, experiencias",blind:"Ser superficial o solo estético sin mensaje"},
+  cuidador:{name:"El Cuidador",icon:"ti-hand-heart",tone:"Empático, servicial y protector",mission:"Apoyar y nutrir el crecimiento de otros",content:"Consejos prácticos, comunidad, apoyo emocional",blind:"Sacrificar tu marca por querer ayudar a todos"},
+  amigo:{name:"El Amigo / Everyman",icon:"ti-users",tone:"Cercano, honesto y sin pretensiones",mission:"Hacer sentir a todos bienvenidos y comprendidos",content:"Vulnerabilidad, humor, cotidianidad real",blind:"Perder autoridad por querer caerle bien a todos"},
+  bufon:{name:"El Entertainer",icon:"ti-mood-smile",tone:"Juguetón, humorístico e irreverente",mission:"Entretener y hacer la vida más ligera",content:"Humor, trends, entretenimiento con mensaje",blind:"No ser tomado en serio cuando lo necesites"},
+  inocente:{name:"El Inocente / Optimista",icon:"ti-sun",tone:"Positivo, simple y esperanzador",mission:"Recordar que hay belleza y posibilidad en todo",content:"Gratitud, simplicidad, contenido que levanta el ánimo",blind:"Parecer naive o evadir la realidad"}
+};
+const mbtiMap={E:"Extrovertido",I:"Introvertido",N:"Intuitivo",S:"Sensorial",F:"Emocional",T:"Analítico",J:"Planificador",P:"Espontáneo"};
+const zoneMap={visual:"Visual — estética curada",narrativo:"Narrativo — storytelling",conceptual:"Conceptual — frameworks"};
+const topicMap={negocios:"Negocios / ventas / marketing",desarrollo:"Desarrollo personal / mindset",lifestyle:"Lifestyle / salud / relaciones",creative:"Arte / diseño / tecnología"};
+const audMap={aspiracional:"Aspiracional — quieren lo que tienes",transformacion:"Transformación — buscan cambiar",comunidad:"Comunidad — se identifican contigo",informacion:"Conocimiento — buscan expertise"};
+const avoidMap={camara:"Hablar directo a cámara",edicion:"Edición con alta producción",escritura:"Captions o guiones largos",improv:"Improv sin guion"};
+const diffMap={metodologia:"Método o sistema propio",historia:"Historia personal de transformación",perspectiva:"Perspectiva disruptiva",personalidad:"Personalidad inimitable"};
+const platMap={instagram:"Instagram — tu alma platform",tiktok:"TikTok — tu alma platform",ambas:"Ambas por igual",ninguna:"Aún explorando dónde encajar"};
+
+const ans={};
+
+document.querySelectorAll('.opt').forEach(b=>{
+  b.addEventListener('click',function(){
+    const q=this.dataset.q;
+    document.querySelectorAll(`[data-q="${q}"]`).forEach(x=>x.classList.remove('sel'));
+    this.classList.add('sel');
+    ans[q]=this;
+    checkNav();
+  });
+});
+
+function checkNav(){
+  [[0,1,2,3,4],'n0'],[[5,6,7,8,9],'n1'],[[10,11,12,13,14],'n2']
+  .forEach(pair=>{
+    if(!Array.isArray(pair[0]))return;
+    const btn=document.getElementById(pair[1]);
+    if(btn)btn.disabled=!pair[0].every(q=>ans[q]);
+  });
+  const checks=[[0,1,2,3,4],'n0',[5,6,7,8,9],'n1',[10,11,12,13,14],'n2'];
+  const s0=document.getElementById('n0');
+  const s1=document.getElementById('n1');
+  const s2=document.getElementById('n2');
+  if(s0)s0.disabled=![0,1,2,3,4].every(q=>ans[q]);
+  if(s1)s1.disabled=![5,6,7,8,9].every(q=>ans[q]);
+  if(s2)s2.disabled=![10,11,12,13,14].every(q=>ans[q]);
+}
+
+function prog(step){
+  for(let i=0;i<4;i++){
+    const el=document.getElementById('ps'+i);
+    if(!el)return;
+    el.className='prog-seg'+(i<step?' done':i===step?' active':'');
+  }
+}
+
+function show(id){
+  ['s0','s1','s2','s3'].forEach(s=>{document.getElementById(s).style.display='none'});
+  document.getElementById(id).style.display='block';
+  window.scrollTo(0,0);
+}
+
+document.getElementById('n0').addEventListener('click',()=>{prog(1);show('s1')});
+document.getElementById('n1').addEventListener('click',()=>{prog(2);show('s2')});
+document.getElementById('b1').addEventListener('click',()=>{prog(0);show('s0')});
+document.getElementById('b2').addEventListener('click',()=>{prog(1);show('s1')});
+document.getElementById('n2').addEventListener('click',()=>{prog(3);buildRes();show('s3')});
+
+function getArch(){
+  const sc={};
+  [0,1,2,3,4].forEach(q=>{
+    const b=ans[q];
+    if(!b)return;
+    (b.dataset.arch||'').split(',').forEach(a=>{sc[a]=(sc[a]||0)+1});
+  });
+  let top=null,mx=0;
+  Object.entries(sc).forEach(([k,v])=>{if(v>mx){mx=v;top=k}});
+  return top||'creador';
+}
+
+function getMBTI(){
+  const r={};
+  [5,6,7,8].forEach(q=>{const b=ans[q];if(b&&b.dataset.dim)r[b.dataset.dim]=true});
+  const ei=r.E?'E':'I',ns=r.N?'N':'S',ft=r.F?'F':'T',jp=r.J?'J':'P';
+  return{code:ei+ns+ft+jp,dims:[mbtiMap[ei],mbtiMap[ns],mbtiMap[ft],mbtiMap[jp]]};
+}
+
+function buildRes(){
+  const arch=getArch();
+  const ai=archData[arch]||archData.creador;
+  const mbti=getMBTI();
+  const zone=ans[9]?ans[9].dataset.zone||'visual':'visual';
+  const topic=ans[10]?ans[10].dataset.topic||'negocios':'negocios';
+  const aud=ans[11]?ans[11].dataset.aud||'transformacion':'transformacion';
+  const avoid=ans[12]?ans[12].dataset.avoid||'camara':'camara';
+  const diff=ans[13]?ans[13].dataset.diff||'personalidad':'personalidad';
+  const plat=ans[14]?ans[14].dataset.plat||'ambas':'ambas';
+
+  const copyTxt=`════════════════════════════
+MI RADIOGRAFÍA DE MARCA PERSONAL
+════════════════════════════
+
+ARQUETIPO PRIMARIO: ${ai.name}
+• Tono de voz: ${ai.tone}
+• Misión: ${ai.mission}
+• Contenido ideal: ${ai.content}
+• Punto ciego: ${ai.blind}
+
+PERSONALIDAD MBTI: ${mbti.code}
+• ${mbti.dims.join(' · ')}
+
+AUTOCONOCIMIENTO ESTRATÉGICO
+• Zona creativa: ${zoneMap[zone]}
+• Tema ancla: ${topicMap[topic]}
+• Audiencia ideal: ${audMap[aud]}
+• Diferencial: ${diffMap[diff]}
+• Formato a evitar/delegar: ${avoidMap[avoid]}
+• Plataforma de alma: ${platMap[plat]}
+════════════════════════════`;
+
+  document.getElementById('res').innerHTML=`
+    <div class="res-hero">
+      <div class="res-hero-icon"><i class="ti ${ai.icon}" aria-hidden="true"></i></div>
+      <div class="res-hero-body">
+        <div class="res-hero-label">Arquetipo primario</div>
+        <div class="res-hero-name">${ai.name}</div>
+        <div class="res-hero-sub">${ai.tone}</div>
+      </div>
+    </div>
+
+    <div class="res-grid">
+      <div class="res-card" style="grid-column:1/-1">
+        <div class="res-card-label"><i class="ti ti-flag" aria-hidden="true"></i>Perfil del arquetipo</div>
+        <div class="res-row"><span class="res-key">Misión</span><span class="res-val">${ai.mission}</span></div>
+        <div class="res-row"><span class="res-key">Contenido ideal</span><span class="res-val">${ai.content}</span></div>
+        <div class="res-row"><span class="res-key">Punto ciego</span><span class="res-val warn">${ai.blind}</span></div>
+      </div>
+
+      <div class="res-card">
+        <div class="res-card-label"><i class="ti ti-user" aria-hidden="true"></i>Personalidad MBTI</div>
+        <div style="font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:.5rem">${mbti.code}</div>
+        <div class="mbti-row">
+          ${mbti.dims.map(d=>`<span class="mbti-badge"><i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i>${d}</span>`).join('')}
+        </div>
+      </div>
+
+      <div class="res-card">
+        <div class="res-card-label"><i class="ti ti-palette" aria-hidden="true"></i>Zona creativa</div>
+        <div class="res-row"><span class="res-key">Formato</span><span class="res-val good">${zoneMap[zone]}</span></div>
+        <div class="res-row"><span class="res-key">Tema ancla</span><span class="res-val">${topicMap[topic]}</span></div>
+      </div>
+
+      <div class="res-card">
+        <div class="res-card-label"><i class="ti ti-users" aria-hidden="true"></i>Audiencia ideal</div>
+        <div class="res-row"><span class="res-key">Tipo</span><span class="res-val">${audMap[aud]}</span></div>
+        <div class="res-row"><span class="res-key">Plataforma</span><span class="res-val">${platMap[plat]}</span></div>
+      </div>
+
+      <div class="res-card">
+        <div class="res-card-label"><i class="ti ti-fingerprint" aria-hidden="true"></i>Tu diferencial</div>
+        <div class="res-row"><span class="res-key">Diferencial</span><span class="res-val good">${diffMap[diff]}</span></div>
+        <div class="res-row"><span class="res-key">Delegar</span><span class="res-val warn">${avoidMap[avoid]}</span></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em">Resumen listo para copiar</div>
+    <div class="copy-area" id="ctxt">${copyTxt}</div>
+    <button class="copy-btn" id="cbtn"><i class="ti ti-copy" style="font-size:15px" aria-hidden="true"></i> Copiar resumen</button>
+    <div class="divider"></div>
+    <button class="send-btn" id="sbtn">
+      <i class="ti ti-sparkles" aria-hidden="true"></i>
+      Analizar mi perfil en profundidad con Claude ↗
+    </button>
+  `;
+
+  document.getElementById('cbtn').addEventListener('click',()=>{
+    navigator.clipboard.writeText(copyTxt).then(()=>{
+      const b=document.getElementById('cbtn');
+      b.innerHTML='<i class="ti ti-check" style="font-size:15px" aria-hidden="true"></i> ¡Copiado!';
+      b.style.color='#0F6E56';
+      setTimeout(()=>{
+        b.innerHTML='<i class="ti ti-copy" style="font-size:15px" aria-hidden="true"></i> Copiar resumen';
+        b.style.color='';
+      },2000);
+    });
+  });
+
+  document.getElementById('sbtn').addEventListener('click',()=>{
+    sendPrompt(`Acabo de completar mi radiografía de marca personal. Mis resultados:\n\n${copyTxt}\n\nCon base en esto, dame un análisis profundo de:\n1. Formatos de contenido específicos para Instagram y TikTok según mi arquetipo y personalidad\n2. Cómo debería ser mi estética visual (paleta, moodboard, estilo de edición)\n3. Pilares de contenido semanales adaptados a mi perfil exacto\n4. Qué tipo de creadores NO debería compararme y por qué vibran en otra frecuencia`);
+  });
+}
+</script>
